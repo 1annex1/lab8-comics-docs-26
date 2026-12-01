@@ -1,0 +1,118 @@
+openapi: 3.0.3
+info:
+  title: Comics Shop API
+  version: 1.0.0
+  description: Учебный API магазина комиксов (каталог, поиск, заказ)
+servers:
+  - url: https://api.example.com
+paths:
+  /comics:
+    get:
+      summary: Список выпусков каталога
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Comic"
+  /comics/search:
+    get:
+      summary: Поиск выпусков
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Comic"
+  /orders:
+    post:
+      summary: Создать заказ из корзины
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrderRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+  /orders/{orderId}:
+    get:
+      summary: Статус заказа
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "404":
+          description: Not found
+components:
+  schemas:
+    Comic:
+      type: object
+      required: [id, title, author, price]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        author:
+          type: string
+        price:
+          type: number
+          format: float
+        stock:
+          type: integer
+    CreateOrderRequest:
+      type: object
+      required: [customerName, items]
+      properties:
+        customerName:
+          type: string
+        items:
+          type: array
+          items:
+            type: object
+            required: [comicId, quantity]
+            properties:
+              comicId:
+                type: string
+              quantity:
+                type: integer
+                minimum: 1
+    Order:
+      type: object
+      required: [id, status, total]
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum: [new, paid, shipped]
+        total:
+          type: number
+          format: float
